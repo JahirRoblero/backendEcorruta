@@ -5,11 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/**
- * Alta de un conductor desde el panel admin.
- * La contraseña temporal la define el administrador, se guarda cifrada
- * y nunca se devuelve en ninguna respuesta.
- */
 public record SolicitudCrearOperadorDTO(
 
         @NotBlank(message = "El correo es obligatorio")

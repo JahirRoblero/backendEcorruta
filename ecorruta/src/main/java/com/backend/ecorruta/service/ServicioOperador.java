@@ -55,10 +55,6 @@ public class ServicioOperador {
         private final IncidenciaRepository incidenciaRepository;
         private final ServicioStorageNeon servicioStorageNeon;
 
-        // ------------------------------------------------------------
-        // Consultar ejecuciones (RF25 / HU-12 CA4)
-        // ------------------------------------------------------------
-
         @Transactional(readOnly = true)
         public List<EjecucionOperadorDTO> obtenerEjecuciones(String correo, LocalDate fecha) {
 

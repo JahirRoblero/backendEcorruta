@@ -23,10 +23,7 @@ import com.backend.ecorruta.service.ServicioOperador;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-/**
- * Endpoints del operador de unidad recolectora.
- * Solo accesibles para usuarios con rol CONDUCTOR.
- */
+
 @RestController
 @RequestMapping("/api/operador")
 @PreAuthorize("hasRole('CONDUCTOR')")
@@ -35,7 +32,6 @@ public class ControladorOperador {
 
         private final ServicioOperador servicioOperador;
 
-        /** Ejecuciones asignadas al operador en una fecha (por defecto, hoy). */
         @GetMapping("/ejecuciones")
         public List<EjecucionOperadorDTO> obtenerEjecuciones(
                         @RequestParam(value = "fecha", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,

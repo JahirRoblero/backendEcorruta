@@ -27,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 public class ControladorAdminOperador {
 
     private final ServicioAdminOperador servicioAdminOperador;
+    
 
     @GetMapping("/operadores")
     public List<OperadorAdminDTO> listarOperadores() {

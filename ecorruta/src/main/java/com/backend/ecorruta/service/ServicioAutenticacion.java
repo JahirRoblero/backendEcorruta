@@ -35,6 +35,8 @@ public class ServicioAutenticacion {
         private final AuthenticationManager authenticationManager;
         private final UtilidadJwt utilidadJwt;
 
+        
+
         @Transactional(noRollbackFor = ResponseStatusException.class)
         public AutenticacionDTO.Respuesta registrar(
                         AutenticacionDTO.SolicitudRegistro solicitud) {

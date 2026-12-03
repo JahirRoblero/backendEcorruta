@@ -37,6 +37,25 @@ public class ControladorAutenticacion {
                 return ResponseEntity.ok(Map.of("mensaje", mensaje));
         }
 
+        @PostMapping("/recuperar/enviar-codigo")
+        public ResponseEntity<Map<String, String>> enviarCodigoRecuperacion(
+                        @Valid @RequestBody AutenticacionDTO.SolicitudCorreo solicitudCorreo) {
+            String mensaje = servicioVerificacionCorreo.enviarCodigoRecuperacion(solicitudCorreo.correo());
+            
+            return ResponseEntity.ok(Map.of("mensaje", mensaje));
+        }
+
+        @PostMapping("/recuperar/verificar-codigo")
+        public ResponseEntity<Map<String, String>> verificarCodigoRecuperacion( 
+                          @Valid @RequestBody AutenticacionDTO.SolicitudRegistro solicitud) {
+             String mensaje = servicioVerificacionCorreo.verificarCodigoRecuperacion(
+                      solicitud.correo(),
+                      solicitud.codigoVerificacion());
+             
+             return ResponseEntity.ok(Map.of("mensaje", mensaje));
+         }      
+        
+
         @PostMapping("/registro")
         public ResponseEntity<AutenticacionDTO.Respuesta> registrar(
                         @Valid @RequestBody AutenticacionDTO.SolicitudRegistro solicitud) {
@@ -58,9 +77,6 @@ public class ControladorAutenticacion {
                                 .orElseThrow(() -> new ResponseStatusException(
                                                 HttpStatus.NOT_FOUND,
                                                 "Usuario no encontrado"));
-
-                // Map.of no acepta valores null y los operadores/administradores
-                // pueden no tener colonia ni apellido materno
                 Colonia colonia = usuario.getColonia();
 
                 Map<String, Object> datos = new LinkedHashMap<>();

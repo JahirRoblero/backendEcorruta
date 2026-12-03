@@ -109,6 +109,56 @@ public class ServicioVerificacionCorreo {
         return RESPUESTA_GENERICA;
     }
 
+    @Transactional
+    public String enviarCodigoRecuperacion(String correoIngresado) {
+        String correo = correoIngresado.trim().toLowerCase(Locale.ROOT);
+
+        // Garantiza que la fila exista antes de obtener un bloqueo exclusivo.
+        // Evita que dos peticiones simultáneas para un correo nuevo envíen dos códigos.
+        jdbcTemplate.update("""
+                INSERT INTO verificacion_correo
+                  (correo, codigo_hash, fecha_expiracion, fecha_ultimo_envio,
+                   intentos, inicio_ventana, envios_ventana)
+                VALUES (?, '', CURRENT_TIMESTAMP,
+                        CURRENT_TIMESTAMP - INTERVAL '1 day',
+                        0, CURRENT_TIMESTAMP, 0)
+                ON CONFLICT (correo) DO NOTHING
+                """, correo);
+
+        VerificacionCorreo verificacion = verificacionRepository
+                .buscarConBloqueo(correo)
+                .orElseThrow(() -> new IllegalStateException(
+                        "No se pudo crear la verificación"));
+
+        OffsetDateTime ahora = OffsetDateTime.now(ZoneOffset.UTC);
+
+        if (ahora.isBefore(verificacion.getFechaUltimoEnvio().plusSeconds(60))) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Espera 60 segundos antes de solicitar otro código");
+        }
+
+        if (!ahora.isBefore(verificacion.getInicioVentana().plusHours(1))) {
+            verificacion.setInicioVentana(ahora);
+            verificacion.setEnviosVentana(0);
+        }
+
+        if (verificacion.getEnviosVentana() >= MAX_ENVIOS_HORA) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                    "Límite de códigos por hora alcanzado");
+        }
+
+        String codigo = "%05d".formatted(random.nextInt(100_000));
+        verificacion.setCodigoHash(calcularHmac(correo, codigo));
+        verificacion.setFechaUltimoEnvio(ahora);
+        verificacion.setFechaExpiracion(ahora.plusMinutes(10));
+        verificacion.setIntentos(0);
+        verificacion.setEnviosVentana(verificacion.getEnviosVentana() + 1);
+
+        servicioCorreo.enviarCodigoRecuperacion(correo, codigo);
+        return RESPUESTA_GENERICA;
+    }
+
+
     // Se llama dentro de la transacción de ServicioAutenticacion.registrar().
     // La transacción externa usa noRollbackFor=ResponseStatusException.class
     // para CONSERVAR los intentos incorrectos aunque se devuelva 400.

@@ -43,7 +43,8 @@ public class ConfiguracionSeguridad {
                                                                 HttpMethod.POST,
                                                                 "/api/auth/login",
                                                                 "/api/auth/registro",
-                                                                "/api/auth/registro/enviar-codigo")
+                                                                "/api/auth/registro/enviar-codigo",
+                                                        "/api/auth/recuperar/enviar-codigo")
                                                 .permitAll()
                                                 .requestMatchers("/api/recuperacion").permitAll()
                                                 .requestMatchers(
