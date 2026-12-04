@@ -109,6 +109,11 @@ public class ServicioVerificacionCorreo {
         return RESPUESTA_GENERICA;
     }
 
+    public String verificarCodigoRecuperacion(String correo, String codigo) {
+        validarYConsumir(correo, codigo);
+        return "Código verificado. Ahora puedes cambiar tu contraseña.";
+    }
+
     @Transactional
     public String enviarCodigoRecuperacion(String correoIngresado) {
         String correo = correoIngresado.trim().toLowerCase(Locale.ROOT);
