@@ -3,6 +3,7 @@ package com.backend.ecorruta.controller;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,12 +47,16 @@ public class ControladorAutenticacion {
         }
 
         @PostMapping("/recuperar/verificar-codigo")
-        public boolean verificarCodigoRecuperacion(
+        public ResponseEntity<Map<String, String>> verificarCodigoRecuperacion(
                         @Valid @RequestBody AutenticacionDTO.SolicitudVerificacionCodigo solicitud) {
 
-                return servicioVerificacionCorreo.verificarCodigoRecuperacion(
+                String token = servicioVerificacionCorreo.verificarCodigoRecuperacion(
                                 solicitud.correo(),
                                 solicitud.codigoVerificacion());
+
+                return ResponseEntity.ok()
+                                .cacheControl(CacheControl.noStore())
+                                .body(Map.of("token", token));
         }
 
         @PostMapping("/registro")
