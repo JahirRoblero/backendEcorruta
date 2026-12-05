@@ -46,9 +46,9 @@ public class ConfiguracionSeguridad {
                                                                 "/api/auth/registro/enviar-codigo",
                                                         "/api/auth/recuperar/enviar-codigo",
                                                 "/api/auth/recuperar/verificar-codigo",
-                                        "/api/auth/recuperacion/enviar-codigo")
+                                        "/api/auth/recuperacion/enviar-codigo",
+                                        "/api/recuperacion/actualizar-contrasena")
                                                 .permitAll()
-                                                .requestMatchers("/api/recuperacion").permitAll()
                                                 .requestMatchers(
                                                                 HttpMethod.GET,
                                                                 "/api/reportes/imagenes/**",

@@ -1,9 +1,11 @@
 package com.backend.ecorruta.service;
 
-import org.springframework.stereotype.Service;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.transaction.annotation.Transactional;
+import java.nio.charset.StandardCharsets;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.backend.ecorruta.repository.UsuarioRepository;
@@ -14,43 +16,26 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ServicioRestablecerContrasena {
 
-    private final UsuarioRepository usuarioRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final ServicioTokenRecuperacion servicioTokenRecuperacion;
+        private final UsuarioRepository usuarioRepository;
+        private final PasswordEncoder passwordEncoder;
+        private final ServicioVerificacionCorreo servicioVerificacionCorreo;
 
-    @Transactional
-    public String actualizarContrasena(
-            String nuevaContrasena, String token) {
+        @Transactional
+        public String actualizarContrasena(String nuevaContrasena, String token) {
+                if (nuevaContrasena.getBytes(StandardCharsets.UTF_8).length > 72) {
+                        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                                        "La contraseña no puede superar 72 bytes");
+                }
 
-        if (nuevaContrasena == null || nuevaContrasena.length() < 8) {
+                String correo = servicioVerificacionCorreo.validarYConsumirToken(token);
 
-            throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "La contraseña debe tener al menos 8 caracteres"
-            );
+                var usuario = usuarioRepository.findByCorreoIgnoreCase(correo)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.UNAUTHORIZED, "Token inválido o expirado"));
+
+                usuario.setPasswordHash(passwordEncoder.encode(nuevaContrasena));
+                usuarioRepository.save(usuario);
+
+                return "Contraseña actualizada correctamente";
         }
-
-        String correo = servicioTokenRecuperacion
-                .validarYConsumirToken(token);
-
-        var usuario = usuarioRepository.findByCorreo(correo);
-
-        if (usuario.isPresent()) {
-
-            usuario.get().setPasswordHash(
-                passwordEncoder.encode(nuevaContrasena)
-            );
-
-            usuarioRepository.save(usuario.get());
-
-            return "Contraseña actualizada correctamente";
-
-        } else {
-
-            throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "Usuario no encontrado"
-            );
-        }
-    }
 }

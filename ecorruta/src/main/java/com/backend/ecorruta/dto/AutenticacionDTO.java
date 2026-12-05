@@ -12,9 +12,9 @@ public class AutenticacionDTO {
         }
 
         public record SolicitudVerificacionCodigo(
-        @NotBlank @Email String correo,
-        @NotBlank String codigoVerificacion
-) {}
+                        @NotBlank @Email @Size(max = 254) String correo,
+                        @NotBlank @Pattern(regexp = "\\d{5}") String codigoVerificacion) {
+        }
 
         public record SolicitudRegistro(
                         @NotBlank @Size(max = 60) String nombre,
@@ -27,6 +27,11 @@ public class AutenticacionDTO {
                         @NotBlank @Size(min = 8, max = 72) @Pattern(regexp = "^(?=.*\\d)(?=.*[^A-Za-z0-9\\u00C1\\u00C9\\u00CD\\u00D3\\u00DA\\u00DC\\u00D1\\u00E1\\u00E9\\u00ED\\u00F3\\u00FA\\u00FC\\u00F1\\s]).+$", message = "La contrasena debe incluir al menos un numero y un caracter especial") String contrasena,
                         @NotBlank String confirmarContrasena,
                         @NotBlank @Pattern(regexp = "\\d{5}") String codigoVerificacion) {
+        }
+
+        public record SolicitudRestablecerContrasena(
+                        @NotBlank @Size(min = 8, max = 72) @Pattern(regexp = "^(?=.*\\d)(?=.*[^A-Za-z0-9\\u00C1\\u00C9\\u00CD\\u00D3\\u00DA\\u00DC\\u00D1\\u00E1\\u00E9\\u00ED\\u00F3\\u00FA\\u00FC\\u00F1\\s]).+$", message = "La contrasena debe incluir al menos un numero y un caracter especial") String nuevaContrasena,
+                        @NotBlank String token) {
         }
 
         public record SolicitudLogin(
