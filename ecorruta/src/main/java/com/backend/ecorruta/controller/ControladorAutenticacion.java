@@ -40,21 +40,19 @@ public class ControladorAutenticacion {
         @PostMapping("/recuperar/enviar-codigo")
         public ResponseEntity<Map<String, String>> enviarCodigoRecuperacion(
                         @Valid @RequestBody AutenticacionDTO.SolicitudCorreo solicitudCorreo) {
-            String mensaje = servicioVerificacionCorreo.enviarCodigoRecuperacion(solicitudCorreo.correo());
-            
-            return ResponseEntity.ok(Map.of("mensaje", mensaje));
+                String mensaje = servicioVerificacionCorreo.enviarCodigoRecuperacion(solicitudCorreo.correo());
+
+                return ResponseEntity.ok(Map.of("mensaje", mensaje));
         }
 
         @PostMapping("/recuperar/verificar-codigo")
-        public ResponseEntity<Map<String, String>> verificarCodigoRecuperacion( 
-                          @Valid @RequestBody AutenticacionDTO.SolicitudRegistro solicitud) {
-             String mensaje = servicioVerificacionCorreo.verificarCodigoRecuperacion(
-                      solicitud.correo(),
-                      solicitud.codigoVerificacion());
-             
-             return ResponseEntity.ok(Map.of("mensaje", mensaje));
-         }      
-        
+        public boolean verificarCodigoRecuperacion(
+                        @Valid @RequestBody AutenticacionDTO.SolicitudVerificacionCodigo solicitud) {
+
+                return servicioVerificacionCorreo.verificarCodigoRecuperacion(
+                                solicitud.correo(),
+                                solicitud.codigoVerificacion());
+        }
 
         @PostMapping("/registro")
         public ResponseEntity<AutenticacionDTO.Respuesta> registrar(

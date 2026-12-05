@@ -44,7 +44,9 @@ public class ConfiguracionSeguridad {
                                                                 "/api/auth/login",
                                                                 "/api/auth/registro",
                                                                 "/api/auth/registro/enviar-codigo",
-                                                        "/api/auth/recuperar/enviar-codigo")
+                                                        "/api/auth/recuperar/enviar-codigo",
+                                                "/api/auth/recuperar/verificar-codigo",
+                                        "/api/auth/recuperacion/enviar-codigo")
                                                 .permitAll()
                                                 .requestMatchers("/api/recuperacion").permitAll()
                                                 .requestMatchers(

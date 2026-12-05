@@ -11,6 +11,11 @@ public class AutenticacionDTO {
                         @NotBlank @Email @Size(max = 254) String correo) {
         }
 
+        public record SolicitudVerificacionCodigo(
+        @NotBlank @Email String correo,
+        @NotBlank String codigoVerificacion
+) {}
+
         public record SolicitudRegistro(
                         @NotBlank @Size(max = 60) String nombre,
                         @NotBlank @Size(max = 60) String apellidoPaterno,
