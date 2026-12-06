@@ -28,7 +28,13 @@ public record SeguimientoColoniaDTO(
                         /** Puntos [longitud, latitud] por donde ya pasó la unidad, en orden. */
                         List<double[]> recorrido,
                         /** Incidencias abiertas del recorrido, sin detalles internos (HU-24 CA2). */
-                        List<Aviso> avisos) {
+                        List<Aviso> avisos,
+                        String placaVehiculo,
+                        String marca,
+                        String modelo,
+                        BigDecimal capacidadKg,
+                        String estadoVehiculo,
+                        String estado) {
         }
 
         /** Aviso de retraso o interrupción: solo el tipo y la hora. */

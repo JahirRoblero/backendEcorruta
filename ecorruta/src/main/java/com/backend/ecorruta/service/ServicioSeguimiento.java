@@ -61,7 +61,9 @@ public class ServicioSeguimiento {
 
                 List<?> filasUnidades = entityManager.createNativeQuery("""
                                 select e.ruta_nombre, r.geometria, v.numero_economico,
-                                       u.latitud, u.longitud, u.fecha_hora, e.folio_ejecucion
+                                       u.latitud, u.longitud, u.fecha_hora, e.folio_ejecucion,
+                                       v.placa, v.marca, v.modelo, v.capacidad_kg,
+                                       cast(v.estado as text), cast(e.estado as text)
                                 from ejecucion_ruta e
                                 join ruta r on r.nombre = e.ruta_nombre
                                 join vehiculo v on v.placa = e.placa_vehiculo
@@ -104,7 +106,13 @@ public class ServicioSeguimiento {
                                                         minutos,
                                                         minutos == null || minutos > MINUTOS_DESACTUALIZADA,
                                                         recorridoDe(folio),
-                                                        avisosDe(folio));
+                                                        avisosDe(folio),
+                                                        (String) fila[7],
+                                                        (String) fila[8],
+                                                        (String) fila[9],
+                                                        (BigDecimal) fila[10],
+                                                        (String) fila[11],
+                                                        (String) fila[12]);
                                 })
                                 .toList();
 
