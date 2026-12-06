@@ -17,5 +17,9 @@ public record EjecucionOperadorDTO(
                 OffsetDateTime fechaInicio,
                 OffsetDateTime fechaFin,
                 String estado,
-                String observaciones) {
+                String observaciones,
+                String marca,
+                String modelo,
+                java.math.BigDecimal capacidadKg,
+                String estadoVehiculo) {
 }

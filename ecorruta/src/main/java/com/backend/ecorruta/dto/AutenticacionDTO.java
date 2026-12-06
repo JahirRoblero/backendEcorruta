@@ -34,6 +34,17 @@ public class AutenticacionDTO {
                         @NotBlank String token) {
         }
 
+        public record SolicitudActualizarPerfil(
+                        @NotBlank @Size(max = 60) String nombre,
+                        @NotBlank @Size(max = 60) String apellidoPaterno,
+                        @Size(max = 60) String apellidoMaterno,
+                        @Pattern(regexp = "\\d{5}") String codigoPostal,
+                        @Size(max = 100) String coloniaNombre) {
+        }
+
+        public record ColoniaPerfil(String nombre, String codigoPostal) {
+        }
+
         public record SolicitudLogin(
                         @NotBlank @Email String correo,
                         @NotBlank String contrasena) {
