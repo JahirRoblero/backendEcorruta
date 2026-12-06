@@ -368,7 +368,11 @@ public class ServicioOperador {
                                 e.getFechaInicio(),
                                 e.getFechaFin(),
                                 e.getEstado().name(),
-                                e.getObservaciones());
+                                e.getObservaciones(),
+                                e.getVehiculo().getMarca(),
+                                e.getVehiculo().getModelo(),
+                                e.getVehiculo().getCapacidadKg(),
+                                e.getVehiculo().getEstado().name());
         }
 
         private IncidenciaRespuestaDTO aDTO(Incidencia i, Integer folio) {

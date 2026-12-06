@@ -1,22 +1,19 @@
 package com.backend.ecorruta.controller;
 
-import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.PutMapping;
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.backend.ecorruta.dto.AutenticacionDTO;
-import com.backend.ecorruta.model.Colonia;
-import com.backend.ecorruta.model.Usuario;
-import com.backend.ecorruta.repository.UsuarioRepository;
 import com.backend.ecorruta.service.ServicioAutenticacion;
 import com.backend.ecorruta.service.ServicioVerificacionCorreo;
 import jakarta.validation.Valid;
@@ -29,7 +26,6 @@ public class ControladorAutenticacion {
 
         private final ServicioAutenticacion servicioAutenticacion;
         private final ServicioVerificacionCorreo servicioVerificacionCorreo;
-        private final UsuarioRepository usuarioRepository;
 
         @PostMapping("/registro/enviar-codigo")
         public ResponseEntity<Map<String, String>> enviarCodigo(
@@ -73,26 +69,21 @@ public class ControladorAutenticacion {
         }
 
         @GetMapping("/privado")
-        public ResponseEntity<?> privado(Authentication autenticacion) {
-
-                Usuario usuario = usuarioRepository
-                                .findByCorreoIgnoreCase(autenticacion.getName())
-                                .orElseThrow(() -> new ResponseStatusException(
-                                                HttpStatus.NOT_FOUND,
-                                                "Usuario no encontrado"));
-                Colonia colonia = usuario.getColonia();
-
-                Map<String, Object> datos = new LinkedHashMap<>();
-                datos.put("mensaje", "JWT funcionando correctamente");
-                datos.put("usuario", usuario.getCorreo());
-                datos.put("nombre", usuario.getNombre());
-                datos.put("apellidoPaterno", usuario.getApellidoPaterno());
-                datos.put("apellidoMaterno", usuario.getApellidoMaterno());
-                datos.put("colonia", colonia != null ? colonia.getNombreColonia() : null);
-                datos.put("codigoPostal", colonia != null ? colonia.getCodigoPostal() : null);
-                datos.put("fechaRegistro", usuario.getFechaRegistro());
-
-                return ResponseEntity.ok(datos);
+        public ResponseEntity<Map<String, Object>> privado(Authentication autenticacion) {
+                return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                                .body(servicioAutenticacion.obtenerPerfil(autenticacion.getName()));
         }
 
+        @PutMapping("/privado")
+        public ResponseEntity<Map<String, Object>> actualizarPerfil(
+                        Authentication autenticacion,
+                        @Valid @RequestBody AutenticacionDTO.SolicitudActualizarPerfil solicitud) {
+                return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                                .body(servicioAutenticacion.actualizarPerfil(autenticacion.getName(), solicitud));
+        }
+
+        @GetMapping("/perfil/colonias")
+        public List<AutenticacionDTO.ColoniaPerfil> coloniasPerfil() {
+                return servicioAutenticacion.obtenerColoniasPerfil();
+        }
 }

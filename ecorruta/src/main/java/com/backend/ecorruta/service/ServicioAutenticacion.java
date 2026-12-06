@@ -2,6 +2,9 @@ package com.backend.ecorruta.service;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -108,5 +111,76 @@ public class ServicioAutenticacion {
                 String token = utilidadJwt.generarToken(usuario);
                 return new AutenticacionDTO.Respuesta(
                                 token, usuario.getCorreo(), usuario.getRol().getNombre());
+        }
+
+        @Transactional(readOnly = true)
+        public Map<String, Object> obtenerPerfil(String correo) {
+                return datosPerfil(buscarUsuario(correo));
+        }
+
+        @Transactional(readOnly = true)
+        public List<AutenticacionDTO.ColoniaPerfil> obtenerColoniasPerfil() {
+                return coloniaRepository.findByActivoTrueOrderByNombreColoniaAscCodigoPostalAsc()
+                                .stream()
+                                .map(c -> new AutenticacionDTO.ColoniaPerfil(c.getNombreColonia(), c.getCodigoPostal()))
+                                .toList();
+        }
+
+        @Transactional
+        public Map<String, Object> actualizarPerfil(String correo,
+                        AutenticacionDTO.SolicitudActualizarPerfil solicitud) {
+                Usuario usuario = buscarUsuario(correo);
+                Colonia actual = usuario.getColonia();
+                String nombreColonia = solicitud.coloniaNombre();
+                String cp = solicitud.codigoPostal();
+
+                if (nombreColonia == null && cp == null) {
+                        if (actual != null || "CIUDADANO".equalsIgnoreCase(usuario.getRol().getNombre())) {
+                                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+                                                "Selecciona una colonia y su código postal");
+                        }
+                } else {
+                        if (nombreColonia == null || nombreColonia.isBlank() || cp == null) {
+                                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+                                                "Selecciona una colonia y su código postal");
+                        }
+                        // Permitir conservar un domicilio existente aunque su colonia se haya desactivado.
+                        if (actual == null || !actual.getNombreColonia().equals(nombreColonia.trim())
+                                        || !actual.getCodigoPostal().equals(cp)) {
+                                Colonia nueva = coloniaRepository
+                                                .findByNombreColoniaAndCodigoPostal(nombreColonia.trim(), cp)
+                                                .filter(Colonia::isActivo)
+                                                .orElseThrow(() -> new ResponseStatusException(
+                                                                HttpStatus.UNPROCESSABLE_ENTITY,
+                                                                "La colonia no está disponible en EcoRuta"));
+                                usuario.setColonia(nueva);
+                        }
+                }
+
+                usuario.setNombre(solicitud.nombre().trim());
+                usuario.setApellidoPaterno(solicitud.apellidoPaterno().trim());
+                usuario.setApellidoMaterno(solicitud.apellidoMaterno() == null || solicitud.apellidoMaterno().isBlank()
+                                ? null : solicitud.apellidoMaterno().trim());
+                return datosPerfil(usuarioRepository.saveAndFlush(usuario));
+        }
+
+        private Usuario buscarUsuario(String correo) {
+                return usuarioRepository.findByCorreoIgnoreCase(correo)
+                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                                                "Usuario no encontrado"));
+        }
+
+        private Map<String, Object> datosPerfil(Usuario usuario) {
+                Colonia colonia = usuario.getColonia();
+                Map<String, Object> datos = new LinkedHashMap<>();
+                datos.put("mensaje", "JWT funcionando correctamente");
+                datos.put("usuario", usuario.getCorreo());
+                datos.put("nombre", usuario.getNombre());
+                datos.put("apellidoPaterno", usuario.getApellidoPaterno());
+                datos.put("apellidoMaterno", usuario.getApellidoMaterno());
+                datos.put("colonia", colonia != null ? colonia.getNombreColonia() : null);
+                datos.put("codigoPostal", colonia != null ? colonia.getCodigoPostal() : null);
+                datos.put("fechaRegistro", usuario.getFechaRegistro());
+                return datos;
         }
 }
