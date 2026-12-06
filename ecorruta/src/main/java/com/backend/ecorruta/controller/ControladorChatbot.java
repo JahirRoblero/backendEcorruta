@@ -16,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 public class ControladorChatbot {
     private final ServicioChatbotGemini servicioChatbot;
 
-    // La seguridad existente exige JWT para /api/chat/**.
     @PostMapping("/mensaje")
     public ChatbotDTO.Respuesta enviarMensaje(
             @Valid @RequestBody ChatbotDTO.Solicitud solicitud,

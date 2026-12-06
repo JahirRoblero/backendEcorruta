@@ -56,8 +56,8 @@ public class ServicioChatbotGemini {
     private final Semaphore llamadasSimultaneas = new Semaphore(3);
 
     public ServicioChatbotGemini(
-            @Value("${GEMINI_API_KEY:}") String clave,
-            @Value("${GEMINI_MODEL:gemini-3.1-flash-lite}") String modelo,
+            @Value("${gemini.api.key}") String clave,
+            @Value("${gemini.model}") String modelo,
             ServicioRutaInicio rutas,
             HorarioRutaRepository horarios,
             PuntoAcopioRepository puntos) {
@@ -98,10 +98,11 @@ public class ServicioChatbotGemini {
 
             if (solicitud.historial() != null) {
                 int inicio = Math.max(0, solicitud.historial().size() - 8);
-                for (ChatbotDTO.MensajeAnterior anterior :
-                        solicitud.historial().subList(inicio, solicitud.historial().size())) {
+                for (ChatbotDTO.MensajeAnterior anterior : solicitud.historial().subList(inicio,
+                        solicitud.historial().size())) {
                     if (anterior == null || anterior.texto() == null ||
-                            anterior.rol() == null || anterior.texto().isBlank()) continue;
+                            anterior.rol() == null || anterior.texto().isBlank())
+                        continue;
                     String rol = switch (anterior.rol()) {
                         case "usuario" -> "user";
                         case "asistente" -> "model";
@@ -162,8 +163,8 @@ public class ServicioChatbotGemini {
                         datos.append("Descripción: ")
                                 .append(acortar(ruta.descripcion(), 250)).append(".\n");
                     }
-                    List<HorarioRuta> disponibles =
-                            horarios.findByRutaNombreOrderByDiaSemanaAscHoraInicioAsc(ruta.nombre());
+                    List<HorarioRuta> disponibles = horarios
+                            .findByRutaNombreOrderByDiaSemanaAscHoraInicioAsc(ruta.nombre());
                     if (disponibles.isEmpty()) {
                         datos.append("No hay horarios registrados para esa ruta.\n");
                     }
@@ -231,12 +232,15 @@ public class ServicioChatbotGemini {
     }
 
     private boolean contieneAlguno(String texto, String... claves) {
-        for (String clave : claves) if (texto.contains(clave)) return true;
+        for (String clave : claves)
+            if (texto.contains(clave))
+                return true;
         return false;
     }
 
     private static String dia(Short numero) {
-        if (numero == null) return "Día no definido";
+        if (numero == null)
+            return "Día no definido";
         return switch (numero) {
             case 1 -> "Lunes";
             case 2 -> "Martes";
@@ -250,7 +254,8 @@ public class ServicioChatbotGemini {
     }
 
     private static String acortar(String texto, int maximo) {
-        if (texto == null) return "No registrada";
+        if (texto == null)
+            return "No registrada";
         String normalizado = texto.replace('\n', ' ').replace('\r', ' ').trim();
         return normalizado.substring(0, Math.min(normalizado.length(), maximo));
     }

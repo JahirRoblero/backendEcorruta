@@ -2,10 +2,6 @@ package com.backend.ecorruta.dto;
 
 import java.util.List;
 
-/**
- * Rutas activas y unidades disponibles que el operador puede elegir
- * para iniciar un recorrido.
- */
 public record OpcionesInicioRecorridoDTO(
                 List<RutaOpcion> rutas,
                 List<VehiculoOpcion> vehiculos) {
